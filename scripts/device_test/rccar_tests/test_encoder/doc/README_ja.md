@@ -108,7 +108,7 @@ sudo apt install python3-rpi.gpio
 ### 3.1. `show_encoder_state.py` — エンコーダ信号の基本テスト
 
 ```bash
-python3 scripts/device_test/rccar_tests/test_encoder/show_encoder_state.py
+python scripts/device_test/rccar_tests/test_encoder/show_encoder_state.py
 ```
 
 車輪をゆっくり回します。歯が光を遮り、隙間から光が通るたびに、**各相**の値が `0` と `1` の間で変化することを確認してください。出力例：
@@ -136,7 +136,7 @@ A:0 B:1
 両相が車輪の回転に反応することを確認したら、最初のスクリプトを停止し、次のコマンドを実行します。
 
 ```bash
-python3 scripts/device_test/rccar_tests/test_encoder/speed_observer_mp.py
+python scripts/device_test/rccar_tests/test_encoder/speed_observer_mp.py
 ```
 
 このスクリプトは A 相のパルスを使って車輪の速度を推定し、B 相を読み取って回転方向を判定します。`カウント値 : 速度` を表示し、実行するたびに現在のディレクトリの `latest_speedlog.csv` を上書きします。

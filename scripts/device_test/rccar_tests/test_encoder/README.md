@@ -104,7 +104,7 @@ Run the following Python commands from the repository root (`OpenMiniCarWorks/`)
 ### 3.1. `show_encoder_state.py` — Basic Encoder Signal Test
 
 ```bash
-python3 scripts/device_test/rccar_tests/test_encoder/show_encoder_state.py
+python scripts/device_test/rccar_tests/test_encoder/show_encoder_state.py
 ```
 
 Turn the wheel slowly. As the teeth block the light and the gaps let it through, **each channel** should switch between `0` and `1`. Example output:
@@ -132,7 +132,7 @@ In this example, channel A responded to external light, but neither channel dete
 Once both channels respond to the wheel, stop the first script and run:
 
 ```bash
-python3 scripts/device_test/rccar_tests/test_encoder/speed_observer_mp.py
+python scripts/device_test/rccar_tests/test_encoder/speed_observer_mp.py
 ```
 
 The script uses pulses from channel A to estimate wheel speed and reads channel B to determine direction. It prints `count : speed` and overwrites `latest_speedlog.csv` in the current directory on each run.
