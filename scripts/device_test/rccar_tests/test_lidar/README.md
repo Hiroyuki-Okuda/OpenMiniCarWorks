@@ -98,11 +98,11 @@ source venv/bin/activate
 pip install rplidar-roboticia
 ```
 
+**Note:** Run the tests in Sections 4.1–4.3 one at a time from the repository root (`OpenMiniCarWorks/`) on the Raspberry Pi.
+
 ### 4.1. `RPlidarA1M8_test.py` — Connection, Health, and Scan Test
 
 Use this test first to verify that the Raspberry Pi can communicate with the sensor and read measurements. It prints device information and health, then prints the measurement count and first five measurements for 10 scans before stopping and disconnecting. Press `Ctrl+C` to stop earlier.
-
-Run it from the repository root:
 
 ```bash
 python scripts/device_test/rccar_tests/test_lidar/RPlidarA1M8_test.py
@@ -145,6 +145,12 @@ def polar_to_cartesian(angle, distance):
 
 The [RPLiDAR `animate.py` example](https://github.com/Roboticia/RPLidar/blob/master/examples/animate.py) shows how to visualize LiDAR measurements in a live polar plot. It can be used to manually check whether the LiDAR detects nearby objects.
 
+Run this test in a graphical desktop session. If needed, install the plotting dependencies with `pip install matplotlib numpy`.
+
+```bash
+python scripts/device_test/rccar_tests/test_lidar/animate.py
+```
+
 ![LiDAR scan visualization](media/animate_capture.png)
 
 The included `animate.py` is adapted from the original example. Instead of reading each scan in the plot update callback, it continuously reads scans in a background thread and plots the latest one. This allows acquisition to continue while the Raspberry Pi draws the visualization and avoids a buildup of unread serial data when plotting is slower than scanning.
@@ -152,5 +158,9 @@ The included `animate.py` is adapted from the original example. Instead of readi
 ### 4.3. `test_obstacle_detection.py` — Detect Obstacles (Additional Test)
 
 Demonstrates obstacle detection within 30° on either side of the LiDAR's 0° direction and up to 500 mm away. It prints the distance to the closest detected obstacle. Adjust `DETECTION_ANGLE` and `DETECTION_DISTANCE` in the script as needed.
+
+```bash
+python scripts/device_test/rccar_tests/test_lidar/test_obstacle_detection.py
+```
 
 **Note:** The LiDAR has a minimum detection range of 100 mm, so it cannot detect objects closer than 100 mm.

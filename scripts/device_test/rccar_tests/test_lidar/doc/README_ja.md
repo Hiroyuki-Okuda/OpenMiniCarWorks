@@ -98,11 +98,11 @@ source venv/bin/activate
 pip install rplidar-roboticia
 ```
 
+**注:** 4.1～4.3 節のテストは、Raspberry Pi 上のリポジトリのルートディレクトリ（`OpenMiniCarWorks/`）で 1 つずつ実行してください。
+
 ### 4.1. `RPlidarA1M8_test.py` — 接続・状態・スキャンのテスト
 
 まずこのテストを使って、Raspberry Pi がセンサーと通信し、測定値を取得できることを確認します。デバイス情報と状態を表示した後、10 スキャンについて測定数と先頭 5 件の測定値を表示し、停止して切断します。途中で停止するには `Ctrl+C` を押してください。
-
-リポジトリのルートから実行します。
 
 ```bash
 python scripts/device_test/rccar_tests/test_lidar/RPlidarA1M8_test.py
@@ -145,6 +145,12 @@ def polar_to_cartesian(angle, distance):
 
 [RPLidar の `animate.py` サンプル](https://github.com/Roboticia/RPLidar/blob/master/examples/animate.py)は、LiDAR の測定値をリアルタイムの極座標プロットに表示します。近くの物体を検出できているかを目視で確認できます。
 
+このテストはデスクトップ環境で実行してください。描画に必要なライブラリが未インストールの場合は、`pip install matplotlib numpy` でインストールします。
+
+```bash
+python scripts/device_test/rccar_tests/test_lidar/animate.py
+```
+
 ![LiDAR スキャンの可視化](../media/animate_capture.png)
 
 付属の `animate.py` は元のサンプルを改良したものです。プロットの更新コールバックでスキャンを読み取る代わりに、バックグラウンドスレッドで継続的にスキャンを取得し、最新のスキャンを表示します。これにより、Raspberry Pi が描画している間も取得を続けられ、描画がスキャンより遅い場合に未読のシリアルデータが蓄積するのを防ぎます。
@@ -152,5 +158,9 @@ def polar_to_cartesian(angle, distance):
 ### 4.3. `test_obstacle_detection.py` — 障害物の検出（追加テスト）
 
 LiDAR の 0° 方向から左右それぞれ 30° 以内、距離 500 mm 以内の障害物を検出し、最も近い障害物までの距離を表示します。必要に応じてスクリプト内の `DETECTION_ANGLE` と `DETECTION_DISTANCE` を調整してください。
+
+```bash
+python scripts/device_test/rccar_tests/test_lidar/test_obstacle_detection.py
+```
 
 **注:** LiDAR の最小検出距離は 100 mm のため、それより近い物体は検出できません。
