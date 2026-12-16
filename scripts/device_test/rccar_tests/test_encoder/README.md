@@ -26,9 +26,10 @@ Prepare the following equipment:
 Before connecting any wires, **shut down the Raspberry Pi and disconnect its power supply**.
 
 1. Attach the encoder to its holder so the edge of the wheel passes through the sensor slot.
-2. Connect the encoder to the Raspberry Pi GPIO pins as shown in the wiring diagram below.
+2. Check the module’s supply voltage rating. If it supports **3.3V**, start with the wiring below. For a **5V-only** module, use the [5V instructions](#encoder-power-supply-33v-or-5v) instead.
 3. Use the wire colors to trace each connection, and **check the label on each pin**. The pin order on the module may differ from the diagram.
 4. Check all connections before switching on the Raspberry Pi.
+5. Power on the Raspberry Pi and follow the [test instructions in Section 3](#3-python-api-test) to run [`show_encoder_state.py`](show_encoder_state.py). Turn the wheel slowly and check that both A and B switch between `0` and `1`.
 
 <table>
   <tr>
@@ -58,16 +59,37 @@ Before connecting any wires, **shut down the Raspberry Pi and disconnect its pow
 </figure>
 
 ### Encoder Power Supply (3.3V or 5V)
-1. If the encoder does not respond at 3.3V, set a multimeter to DC voltage. Place the black probe on the encoder’s GND and the red probe on its VCC. If the reading is not close to **3.3V**, check the power wiring first.
-2. If the reading is close to **3.3V**, check the encoder’s voltage rating. Try 5V **only if the module is rated for 5V**. Switch off the power, disconnect A and B from the GPIO pins, and move VCC to **physical Pin 2 (5V)**. Then restore power.
-3. With A and B still disconnected from the Pi, measure each output relative to GND. Move the encoder wheel slowly, pausing with a tooth and then a gap in the sensor slot. If neither output changes after checking the supply, wiring, and wheel alignment, the encoder may be faulty.
 
-**Important:** Connect A and B directly to the Raspberry Pi only if both outputs are rated **3.3V or lower** at the chosen supply voltage. If either output can reach 5V, use a level shifter or voltage divider. **Never connect a 5V signal directly to a GPIO pin.**
+The supplied encoder needed **5V** to detect wheel rotation in testing. If both channels respond to the wheel at **3.3V** in Section 3.1, keep the 3.3V connection.
 
-<figure>
-  <img src="media/GPIO_encoder_5v.png" alt="Encoder Wiring with 5V Supply">
-  <figcaption><strong>Alternative 5V Power Connection <br> (requires a 5V-compatible encoder and GPIO input signals of 3.3V or lower)</strong></figcaption>
-</figure>
+**If the wheel does not register at 3.3V:**
+
+1. Check the module’s specifications. **Try 5V only if the module is rated for it.** If 5V support is unknown or the module is rated for 3.3V only, skip the 5V connection and troubleshoot at 3.3V.
+2. Shut down the Raspberry Pi and unplug its power supply. Disconnect A and B from the GPIO pins. Connect VCC to **physical Pin 2 (5V)** and GND to **physical Pin 14**.
+3. Check the output ratings at a **5V supply**. Connect A and B directly as shown below only if both outputs stay at **3.3V or lower**. If either can exceed 3.3V, use a suitable level shifter or voltage divider. If the output ratings are unknown, leave A and B disconnected until you verify them. **Never connect a 5V signal directly to a GPIO pin.**
+4. Once both signals are safe for GPIO and connected, power on the Pi and run `show_encoder_state.py` as described in Section 3.1. If both channels switch between `0` and `1` as the wheel turns, no multimeter check is needed.
+
+<table>
+  <tr>
+    <td align="center" valign="bottom" width="50%">
+      <img src="media/GPIO_encoder_5v.png" alt="Encoder wiring diagram with VCC connected to physical Pin 2" width="100%">
+      <br><strong>5V Wiring Diagram</strong>
+    </td>
+    <td align="center" valign="bottom" width="50%">
+      <img src="media/5v_complete.jpg" alt="Encoder connected to the Raspberry Pi using the 5V supply" width="100%">
+      <br><strong>Completed 5V Setup</strong>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">Direct GPIO connections require both A and B outputs to stay at <strong>3.3V or lower</strong>.</td>
+  </tr>
+</table>
+
+**If either channel still does not change, use a multimeter:**
+
+1. Set the meter to DC voltage. With the encoder powered, place the black probe on the encoder’s GND and the red probe on VCC. If the reading is not close to the selected supply voltage (**3.3V or 5V**), switch off power and check the power wiring.
+2. If the supply is correct, shut down and unplug the Pi. Disconnect A and B from the GPIO pins and fit any pull-up resistors required by the module. Restore power and measure each output relative to GND. Turn the wheel slowly, pausing with a tooth and then a gap in the sensor slot.
+3. If an output stays fixed, check the wiring and wheel alignment. If both are correct and the output still does not change, the encoder may be faulty.
 
 ## 3. Python API Test
 Both test scripts use the `RPi.GPIO` Python library to read the encoder. If the library is not installed on Raspberry Pi OS, run the following commands:
@@ -77,13 +99,15 @@ sudo apt update
 sudo apt install python3-rpi.gpio
 ```
 
-Use the first script to check the signals. Then use the second to estimate wheel speed.
+Run the following Python commands from the repository root (`OpenMiniCarWorks/`) on the Raspberry Pi. Press **Ctrl+C** to stop each script.
 
 ### 3.1. `show_encoder_state.py` — Basic Encoder Signal Test
 
-This script displays the current values of encoder channels **A** and **B**. Use these readings to check the sensor response as the wheel turns. The script does **not** calculate speed.
+```bash
+python3 scripts/device_test/rccar_tests/test_encoder/show_encoder_state.py
+```
 
-Example output:
+Turn the wheel slowly. As the teeth block the light and the gaps let it through, **each channel** should switch between `0` and `1`. Example output:
 
 ```text
 A:1 B:1
@@ -92,15 +116,26 @@ A:0 B:0
 A:0 B:1
 ```
 
-Each channel reads `0` or `1`. As the wheel turns, each tooth blocks the light and each gap allows light to reach the sensor. The readings change as a result. On some modules, both channels read `1` when the light path is clear. **This reading alone does not confirm that the supply voltage is correct.**
+**What we observed at 3.3V with the supplied encoder:**
 
-Turn the wheel slowly and check that **each channel** changes between `0` and `1`. If the readings do not change, check the power supply and encoder as described in [Encoder Power Supply (3.3V or 5V)](#encoder-power-supply-33v-or-5v).
+| Action | Output |
+| ------ | ------ |
+| Turn the wheel through several teeth and gaps | Stays at `A:0 B:0` |
+| Expose the sensor to external light | Changes to `A:1 B:0` |
+
+In this example, channel A responded to external light, but neither channel detected wheel rotation. If either channel stays fixed as the wheel turns, stop the script and follow [Encoder Power Supply (3.3V or 5V)](#encoder-power-supply-33v-or-5v).
 
 ![How the Optical Encoder Detects the Wheel](media/encoder_idea.png)
 
 ### 3.2. `speed_observer_mp.py` — Wheel Speed Calculation
 
-This script uses pulses from channel A to estimate wheel speed. It reads channel B to determine the direction of rotation.
+Once both channels respond to the wheel, stop the first script and run:
+
+```bash
+python3 scripts/device_test/rccar_tests/test_encoder/speed_observer_mp.py
+```
+
+The script uses pulses from channel A to estimate wheel speed and reads channel B to determine direction. It prints `count : speed` and overwrites `latest_speedlog.csv` in the current directory on each run.
 
 **Distance per tooth**
 
