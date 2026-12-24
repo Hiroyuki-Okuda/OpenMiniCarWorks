@@ -25,7 +25,7 @@ servo_acc.start(0)
 # Prepare neutral position, min&max
 # Neutral position would be 9-11% in duty ratio for Tamiya Finespec RC Servo
 scale = 0.02319  # Tune here to get range to min/max
-neutral = 0.08695  # Tune here to set neutral position  
+neutral = 8.695  # Tune here to set neutral position (in percentage of duty ratio)  
 str_n = neutral
 str_m = neutral - scale 
 str_M = neutral + scale 
