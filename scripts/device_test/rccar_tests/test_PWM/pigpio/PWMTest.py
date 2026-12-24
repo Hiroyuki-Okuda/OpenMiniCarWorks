@@ -48,8 +48,8 @@ for i in range(10):
 print("to end...")
 
 # Set neutral 
-pi.hardware_PWM(gppin_acc, PWM_Hz, PWM_NeutralSpd )
-pi.hardware_PWM(gppin_str, PWM_Hz, PWM_NeutralStr )
+pi.hardware_PWM(gppin_acc, PWM_Hz, int(PWM_NeutralSpd / 100.0 * 1000000) )
+pi.hardware_PWM(gppin_str, PWM_Hz, int(PWM_NeutralStr / 100.0 * 1000000) )
 
 time.sleep(1)
 
