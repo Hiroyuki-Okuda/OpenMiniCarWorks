@@ -1,4 +1,7 @@
 # Raspberry Pi Camera Setup and Testing
+
+**English** | [日本語](doc/README_ja.md)
+
 This document explains how to install and test a Raspberry Pi Camera Module. 
 
 Reference: 

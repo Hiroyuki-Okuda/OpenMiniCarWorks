@@ -1,5 +1,7 @@
 # Picamera2 Basic Functions
 
+**English** | [日本語](doc/picamera_functions_ja.md)
+
 This document introduces four basic Picamera2 capabilities: image capture, video recording, camera preview, and camera controls.
 For more details, check [Picamera2 Official Manual (PDF)](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf)
 
