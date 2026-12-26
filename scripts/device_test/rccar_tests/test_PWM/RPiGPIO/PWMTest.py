@@ -30,15 +30,15 @@ def main():
 
         # 2. Turn briefly, then center the wheels.
         print("--- Test Steering ---", flush=True)
-        steering.ChangeDutyCycle(STEERING_CENTER + 0.30)
-        time.sleep(0.5)
+        steering.ChangeDutyCycle(STEERING_CENTER + 0.50)
+        time.sleep(2)
         steering.ChangeDutyCycle(STEERING_CENTER)
 
         # 3. Only try the motor when requested.
         if input("Type yes to try the motor, or press Enter to skip: ") == "yes":
             print("--- Test Motor ---", flush=True)
             motor.ChangeDutyCycle(MOTOR_NEUTRAL - 0.30)
-            time.sleep(0.5)
+            time.sleep(1)
             motor.ChangeDutyCycle(MOTOR_NEUTRAL)
 
         input("Switch off the ESC, then press Enter to finish.")

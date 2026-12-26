@@ -30,17 +30,17 @@ def main():
         pi.hardware_PWM(STEERING_PIN, HZ, center)
         input("Switch on the ESC. If the wheels are still, press Enter to steer.")
 
-        # 2. Turn briefly (+0.30 percentage points), then center the wheels.
+        # 2. Turn briefly (+0.50 percentage points), then center the wheels.
         print("--- Test Steering ---", flush=True)
-        pi.hardware_PWM(STEERING_PIN, HZ, center + 3_000)
-        time.sleep(0.5)
+        pi.hardware_PWM(STEERING_PIN, HZ, center + 5_000)
+        time.sleep(2)
         pi.hardware_PWM(STEERING_PIN, HZ, center)
 
         # 3. Only try the motor when requested (-0.30 percentage points).
         if input("Type yes to try the motor, or press Enter to skip: ") == "yes":
             print("--- Test Motor ---", flush=True)
             pi.hardware_PWM(MOTOR_PIN, HZ, neutral - 3_000)
-            time.sleep(0.5)
+            time.sleep(1)
             pi.hardware_PWM(MOTOR_PIN, HZ, neutral)
 
         input("Switch off the ESC, then press Enter to finish.")
