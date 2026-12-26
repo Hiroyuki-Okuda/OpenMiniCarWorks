@@ -1,5 +1,7 @@
 # Keyboard and controller teleoperation
 
+English | [日本語](README_ja.md)
+
 Drive and steer the car using a keyboard or PlayStation controller. Both
 scripts use [common.py](common.py) for PWM output and the live terminal display.
 

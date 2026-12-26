@@ -1,5 +1,7 @@
 # Raspberry Pi PWM Setup and Testing
 
+English | [日本語](README_ja.md)
+
 The Raspberry Pi uses [pulse width modulation (PWM)](#appendix-how-pwm-works)
 to control the steering servo and electronic speed controller (ESC).
 Test steering first, then connect the motor and check the throttle.

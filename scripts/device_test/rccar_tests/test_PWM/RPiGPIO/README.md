@@ -1,5 +1,7 @@
 # RPi.GPIO — software PWM
 
+English | [日本語](README_ja.md)
+
 [Check the wiring](../README.md#1-prepare-the-car), raise the wheels and leave
 the ESC off. Run these commands from the **project root** (`OpenMiniCarWorks/`):
 
