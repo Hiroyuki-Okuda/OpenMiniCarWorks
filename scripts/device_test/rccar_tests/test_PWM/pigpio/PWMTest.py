@@ -1,63 +1,53 @@
-# PWM simple output test
-#
 # Copyright (c) 2023 MODECO
-# Released under the MIT license.
-# see https://opensource.org/licenses/MIT
-
-import pigpio
+# Released under the MIT license. See https://opensource.org/licenses/MIT
 import time
+import pigpio
 
-print("start PWM initialization...")
+# BCM GPIO numbers: GPIO 12 drives the ESC signal, GPIO 13 the steering servo.
+MOTOR_PIN = 12
+STEERING_PIN = 13
+HZ = 70  # Send 70 pulses per second on each pin.
+MOTOR_NEUTRAL = 10.48  # duty cycle in percent
+STEERING_CENTER = 9.65
 
-# PWM ioutput pins (hardware PWM works only with 12/13(or 18/19) in RPi)
-gppin_acc = 12
-gppin_str = 13
 
-#PWM_Hz = 60 
-#PWM_NeutralSpd = 8.695  #@60Hz
-#PWM_NeutralStr = 8.695  #@60Hz
+def main():
+    input("Raise the wheels and switch off the ESC. Press Enter to start.")
+    # Connect to pigpiod, the service that controls the Pi's GPIO pins.
+    pi = pigpio.pi()
+    if not pi.connected:
+        raise SystemExit("Start pigpio with: sudo systemctl start pigpiod")
 
-PWM_Hz = 70 
-PWM_NeutralStr = 9.65  # % in duty ratio @70Hz
-PWM_NeutralSpd = 10.48 # % in duty ratio @70Hz
+    # hardware_PWM uses millionths of a cycle: 1% = 10,000.
+    # To get percent: raw duty cycle * 100 / 1,000,000.
+    # To get the raw value: percent * 10,000. For example, 9.65% becomes 96,500.
+    neutral = round(MOTOR_NEUTRAL * 10_000)
+    center = round(STEERING_CENTER * 10_000)
+    try:
+        # 1. Start with the motor stopped and steering centered.
+        # hardware_PWM(pin, frequency, duty) starts PWM on the first call.
+        pi.hardware_PWM(MOTOR_PIN, HZ, neutral)
+        pi.hardware_PWM(STEERING_PIN, HZ, center)
+        input("Switch on the ESC. If the wheels are still, press Enter to steer.")
 
-# start hardware PWM
-pi = pigpio.pi()
-pi.set_mode(gppin_acc, pigpio.OUTPUT)
-pi.set_mode(gppin_str, pigpio.OUTPUT)
+        # 2. Turn briefly (+0.30 percentage points), then center the wheels.
+        pi.hardware_PWM(STEERING_PIN, HZ, center + 3_000)
+        time.sleep(0.5)
+        pi.hardware_PWM(STEERING_PIN, HZ, center)
 
-# Set PWM duty ratio. 1000,000 (1M) = 100% 
-# Speed control : GPIO12: Hz, duty ratio
-pi.hardware_PWM(gppin_acc, PWM_Hz, int(PWM_NeutralSpd / 100.0 * 1000000) )
-# Steering control : GPIO13: Hz, duty ratio
-pi.hardware_PWM(gppin_str, PWM_Hz, int(PWM_NeutralStr / 100.0 * 1000000) )
-time.sleep(1)
+        # 3. Only try the motor when requested (+0.10 percentage points).
+        if input("Type yes to try the motor, or press Enter to skip: ") == "yes":
+            pi.hardware_PWM(MOTOR_PIN, HZ, neutral + 1_000)
+            time.sleep(0.5)
+            pi.hardware_PWM(MOTOR_PIN, HZ, neutral)
 
-print("Start control loop")
+        input("Switch off the ESC, then press Enter to finish.")
+    finally:
+        # Set frequency to zero to stop both outputs before disconnecting.
+        pi.hardware_PWM(MOTOR_PIN, 0, 0)
+        pi.hardware_PWM(STEERING_PIN, 0, 0)
+        pi.stop()
 
-for i in range(10):
-    print("Loop#", i)
-    Ref_Spd = PWM_NeutralSpd
-    Ref_Str = PWM_NeutralStr
-    # Speed control : GPIO12: Hz, duty rate
-    pi.hardware_PWM(gppin_acc, PWM_Hz, int(Ref_Spd / 100.0 * 1000000) )
-    # Steering control : GPIO13: Hz, duty rate
-    pi.hardware_PWM(gppin_str, PWM_Hz, int(Ref_Str / 100.0 * 1000000) )
-    time.sleep(1)
 
-print("to end...")
-
-# Set neutral 
-pi.hardware_PWM(gppin_acc, PWM_Hz, int(PWM_NeutralSpd / 100.0 * 1000000) )
-pi.hardware_PWM(gppin_str, PWM_Hz, int(PWM_NeutralStr / 100.0 * 1000000) )
-
-time.sleep(1)
-
-# For stopping PWM. 
-# For Tamiya-system, RC car may alarm when PWM was not input.
-# Keep continue providing neutral position without stopping.
-# PWMを止める場合は下記を有効にする．
-# タミヤサーボシステムの場合，PWMが切れるとエラー音がなるのでNeutralPositionにして継続する
-# pi.stop()
-
-print("finish.")
+if __name__ == "__main__":
+    main()
