@@ -7,7 +7,7 @@ import pigpio
 MOTOR_PIN = 12
 STEERING_PIN = 13
 HZ = 70  # Send 70 pulses per second on each pin.
-MOTOR_NEUTRAL = 10.48  # duty cycle in percent
+MOTOR_NEUTRAL = 10.58  # duty cycle in percent
 STEERING_CENTER = 9.65
 
 
@@ -31,13 +31,15 @@ def main():
         input("Switch on the ESC. If the wheels are still, press Enter to steer.")
 
         # 2. Turn briefly (+0.30 percentage points), then center the wheels.
+        print("--- Test Steering ---", flush=True)
         pi.hardware_PWM(STEERING_PIN, HZ, center + 3_000)
         time.sleep(0.5)
         pi.hardware_PWM(STEERING_PIN, HZ, center)
 
-        # 3. Only try the motor when requested (+0.10 percentage points).
+        # 3. Only try the motor when requested (-0.30 percentage points).
         if input("Type yes to try the motor, or press Enter to skip: ") == "yes":
-            pi.hardware_PWM(MOTOR_PIN, HZ, neutral + 1_000)
+            print("--- Test Motor ---", flush=True)
+            pi.hardware_PWM(MOTOR_PIN, HZ, neutral - 3_000)
             time.sleep(0.5)
             pi.hardware_PWM(MOTOR_PIN, HZ, neutral)
 

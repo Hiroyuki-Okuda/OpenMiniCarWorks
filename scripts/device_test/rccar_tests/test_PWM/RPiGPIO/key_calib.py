@@ -50,8 +50,12 @@ if __name__ == "__main__":
         if input("Type yes to adjust the motor, or press Enter to skip: ") == "yes":
             calibrate(motor, MOTOR_NEUTRAL)
         input("Switch off the ESC, then press Enter to finish.")
+    except (KeyboardInterrupt, EOFError):
+        print("\nSwitch off the ESC.")
     finally:
         # Stop both PWM channels and release the GPIO pins.
         motor.stop()
         steering.stop()
+        # Release both PWM objects while rpi-lgpio still has an open chip.
+        del motor, steering
         GPIO.cleanup()

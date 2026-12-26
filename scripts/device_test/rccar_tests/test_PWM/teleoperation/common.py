@@ -120,4 +120,6 @@ def run(name, matches, read_controls, help_lines):
         else:
             motor.stop()
             steering.stop()
+            # Release both PWM objects before rpi-lgpio closes the chip.
+            del motor, steering
             GPIO.cleanup()

@@ -7,7 +7,7 @@ import RPi.GPIO as GPIO
 MOTOR_PIN = 12
 STEERING_PIN = 13
 HZ = 70  # Send 70 pulses per second on each pin.
-MOTOR_NEUTRAL = 10.08  # duty cycle in percent
+MOTOR_NEUTRAL = 10.58  # duty cycle in percent
 STEERING_CENTER = 9.65
 
 
@@ -29,13 +29,15 @@ def main():
         input("Switch on the ESC. If the wheels are still, press Enter to steer.")
 
         # 2. Turn briefly, then center the wheels.
+        print("--- Test Steering ---", flush=True)
         steering.ChangeDutyCycle(STEERING_CENTER + 0.30)
         time.sleep(0.5)
         steering.ChangeDutyCycle(STEERING_CENTER)
 
         # 3. Only try the motor when requested.
         if input("Type yes to try the motor, or press Enter to skip: ") == "yes":
-            motor.ChangeDutyCycle(MOTOR_NEUTRAL + 0.10)
+            print("--- Test Motor ---", flush=True)
+            motor.ChangeDutyCycle(MOTOR_NEUTRAL - 0.30)
             time.sleep(0.5)
             motor.ChangeDutyCycle(MOTOR_NEUTRAL)
 
@@ -44,6 +46,8 @@ def main():
         # Stop both PWM channels and release the GPIO pins.
         motor.stop()
         steering.stop()
+        # rpi-lgpio calls stop() again when each PWM object is released.
+        del motor, steering
         GPIO.cleanup()
 
 
