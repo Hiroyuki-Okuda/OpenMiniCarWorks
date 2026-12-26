@@ -1,5 +1,7 @@
 # RPLidar Basic Functions
 
+**English** | [日本語](doc/lidar_functions_ja.md)
+
 This document introduces the basic functions of the Python `rplidar` library for connecting to the sensor, checking its status, and reading measurements. For installation and hardware setup, see the [LiDAR setup guide](README.md).
 
 ## 1. Connection and Device Status

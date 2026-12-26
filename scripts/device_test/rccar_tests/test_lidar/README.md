@@ -1,4 +1,7 @@
 # Raspberry Pi LiDAR Setup and Testing
+
+**English** | [日本語](doc/README_ja.md)
+
 This document explains how to install and test the RPLiDAR A1 on a Raspberry Pi using a USB adapter board.
 
 Reference:

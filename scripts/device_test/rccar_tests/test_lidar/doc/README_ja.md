@@ -1,5 +1,7 @@
 # Raspberry Pi LiDAR のセットアップとテスト
 
+[English](../README.md) | **日本語**
+
 このドキュメントでは、USB アダプターボードを使用して RPLIDAR A1M8 を Raspberry Pi に接続し、動作を確認する方法を説明します。
 
 参考資料:
