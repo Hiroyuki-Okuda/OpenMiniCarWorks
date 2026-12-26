@@ -7,6 +7,9 @@ from pathlib import Path
 
 from evdev import InputDevice, list_devices
 
+# Forward lowers duty on this car. Change -0.40 to +0.40 if forward runs backward.
+MOTOR_STEP = -0.40
+
 
 def find_device(name, matches):
     for path in list_devices():
@@ -22,7 +25,7 @@ def bar(value):
     return "[" + "-" * (10 + position) + "|" + "-" * (10 - position) + "]"
 
 
-def jog(screen, device, read_controls, title, help_lines, driver, pwm, write):
+def jog(screen, device, read_controls, title, help_lines, pwm, write):
     screen.timeout(20)
     ready = False
     while True:
@@ -39,9 +42,7 @@ def jog(screen, device, read_controls, title, help_lines, driver, pwm, write):
         if not ready:
             drive = turn = 0
 
-        # The two examples use opposite forward duty directions.
-        motor_step = -0.40 if driver == "pigpio" else 0.40
-        speed = pwm.MOTOR_NEUTRAL + drive * motor_step
+        speed = pwm.MOTOR_NEUTRAL + drive * MOTOR_STEP
         angle = pwm.STEERING_CENTER + turn * 0.80
         write(speed, angle)
 
@@ -105,7 +106,7 @@ def run(name, matches, read_controls, help_lines):
     try:
         write(pwm.MOTOR_NEUTRAL, pwm.STEERING_CENTER)
         try:
-            curses.wrapper(jog, device, read_controls, title, help_lines, driver, pwm, write)
+            curses.wrapper(jog, device, read_controls, title, help_lines, pwm, write)
         except OSError as error:
             print(f"Input or output unavailable: {error}")
         finally:
