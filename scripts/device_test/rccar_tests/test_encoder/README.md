@@ -1,4 +1,7 @@
 # Raspberry Pi Encoder Setup and Testing
+
+**English** | [日本語](doc/README_ja.md)
+
 This guide shows how to connect a wheel encoder to a Raspberry Pi 4B, check its signals, and use them to estimate wheel speed.
 
 ## 1. Prepare the Equipment
