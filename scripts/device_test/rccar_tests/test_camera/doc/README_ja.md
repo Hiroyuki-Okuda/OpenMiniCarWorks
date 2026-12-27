@@ -1,5 +1,7 @@
 # Raspberry Pi カメラのセットアップとテスト
 
+[English](../README.md) | **日本語**
+
 このドキュメントでは、Raspberry Pi Camera Module のインストールと動作確認の方法を説明します。
 
 参考資料:

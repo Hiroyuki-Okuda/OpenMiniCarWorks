@@ -1,5 +1,7 @@
 # Picamera2 の基本機能
 
+[English](../picamera_functions.md) | **日本語**
+
 このドキュメントでは、Picamera2 の基本的な機能である画像キャプチャ、動画録画、カメラプレビュー、およびカメラコントロールの 4 つを紹介します。
 詳細については、[Picamera2 Official Manual (PDF)](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) を参照してください。
 
