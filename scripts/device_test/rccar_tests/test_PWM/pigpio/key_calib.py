@@ -1,120 +1,55 @@
-# Jog operation with keyboard 
-#
 # Copyright (c) 2023 MODECO
-# Released under the MIT license.
-# see https://opensource.org/licenses/MIT
-
-# [NOTE]
-# (need to start pigpio daemon before running this script, )
-# sudo pigpiod
-# 
-# (to install pigpio, )
-# sudo apt-get install pigpio
-
+# Released under the MIT license. See https://opensource.org/licenses/MIT
 import time
-import utilities
 import pigpio
 
-# in pigpio, 1000,000 = 100% 
-# then duty100(100) = 100% duty rate
-def duty100(rate):
-    # min and max for safety input
-    PWM_SAFE_MIN = 7.50 
-    PWM_SAFE_MAX = 13.00 
-    if rate > PWM_SAFE_MAX:
-        rate = PWM_SAFE_MAX
-    if rate < PWM_SAFE_MIN:
-        rate = PWM_SAFE_MIN
-    return int(rate * 10000)
-
-# initialize
-print("PWM Jog control...")
-
-# calibration parameters 
-
-Delta_Jog = 0.05 # jog stepping
-
-#PWM_Hz = 60 
-#PWM_NeutralSpd = 8.695  #@60Hz 
-#PWM_NeutralStr = 8.695  #@60Hz
-
-PWM_Hz = 70 
-PWM_NeutralStr = 10.00  #@70Hz
-PWM_NeutralSpd = 10.48 #@70Hz
-PWM_CruiseSpd = 10.48 - 1.4 #@70Hz # Cruising speed 
-
-spd_ref = PWM_NeutralSpd
-str_ref = PWM_NeutralStr
-
-# PWM ioutput pins (hardware PWM works only with 12/13(or 18/19) in RPi)
-gppin_acc = 12
-gppin_str = 13
-
-# start hardware PWM
-pi = pigpio.pi()
-pi.set_mode(gppin_acc, pigpio.OUTPUT)
-pi.set_mode(gppin_str, pigpio.OUTPUT)
+# Reuse the pins, frequency and neutral settings from the first example.
+from PWMTest import HZ, MOTOR_PIN, MOTOR_NEUTRAL, STEERING_PIN, STEERING_CENTER
 
 
-# GPIO12: Hz, duty ratio
-pi.hardware_PWM(gppin_acc, PWM_Hz, duty100(10.5))
-# GPIO13: Hz, duty ratio
-pi.hardware_PWM(gppin_str, PWM_Hz, duty100(10.5))
-time.sleep(1)
-
-def write_help():
-    print("Enter: stop, w&d:speed, a&d:steering")
-
-write_help()
-
-try:                        # try:の部分にループ処理を書く
-    i = 0
+def calibrate(pi, pin, neutral):
+    # Start at neutral and keep each trial within 0.50 percentage points of it.
+    duty = neutral
     while True:
-        # loop count
-        i = i + 1
-        
-        # key polling
-        key = utilities.getkey()
-        if key == 10:
-            break
-        if key == ord('w'):
-            spd_ref = spd_ref - Delta_Jog 
-        if key == ord('s'):
-            spd_ref = spd_ref + Delta_Jog 
-        if key == ord('a'):
-            str_ref = str_ref - Delta_Jog 
-        if key == ord('d'):
-            str_ref = str_ref + Delta_Jog
-        if key == ord('n'):
-            str_ref = PWM_NeutralStr
-            spd_ref = PWM_NeutralSpd
-        # GPIO12: Hz、duty比0.5
-        pi.hardware_PWM(gppin_acc, PWM_Hz, duty100(spd_ref))
-        # GPIO13: Hz、duty比0.1
-        pi.hardware_PWM(gppin_str, PWM_Hz, duty100(str_ref))
-        
-        # info disp
-        if i % 20 == 0:
-            print("str,spd=",'{:.4g}'.format(str_ref), '{:.4g}'.format(spd_ref))
-        if i % 200 == 0:
-            write_help()
-            
-        # wait        
-        time.sleep(0.01)
-        
-        
-except KeyboardInterrupt:   # exceptに例外処理を書く
-    print('stop!')
-    # GPIO12: Hz、duty比0.5
-    pi.hardware_PWM(gppin_acc, PWM_Hz, duty100(PWM_NeutralSpd))
-    # GPIO13: Hz、duty比0.1
-    pi.hardware_PWM(gppin_str, PWM_Hz, duty100(PWM_NeutralStr))
-    #pi.stop()
+        key = input("+ or - to adjust by 0.05, Enter to finish: ").strip()
+        if not key:
+            return
+        if key == "+":
+            duty = min(duty + 0.05, neutral + 0.50)
+        elif key == "-":
+            duty = max(duty - 0.05, neutral - 0.50)
+        else:
+            continue
 
-# GPIO12: Hz、duty比0.5
-pi.hardware_PWM(gppin_acc, PWM_Hz, duty100(PWM_NeutralSpd))
-# GPIO13: Hz、duty比0.1
-pi.hardware_PWM(gppin_str, PWM_Hz, duty100(PWM_NeutralStr))
-#pi.stop()
-print("finish.")
+        # Return to neutral after each trial, but remember the last value for +/-.
+        print(f"Trying {duty:.2f}% for half a second")
+        pi.hardware_PWM(pin, HZ, round(duty * 10_000))
+        time.sleep(0.5)
+        pi.hardware_PWM(pin, HZ, round(neutral * 10_000))
 
+
+if __name__ == "__main__":
+    input("Raise the wheels and switch off the ESC. Press Enter to start.")
+    # Connect to the pigpiod service before sending any signals.
+    pi = pigpio.pi()
+    if not pi.connected:
+        raise SystemExit("Start pigpio with: sudo systemctl start pigpiod")
+    try:
+        # 1. Start both outputs at neutral. hardware_PWM uses 10,000 units per 1%.
+        # Percent = raw duty cycle * 100 / 1,000,000. Multiply percent by 10,000 to reverse it.
+        pi.hardware_PWM(MOTOR_PIN, HZ, round(MOTOR_NEUTRAL * 10_000))
+        pi.hardware_PWM(STEERING_PIN, HZ, round(STEERING_CENTER * 10_000))
+
+        # 2. Adjust steering while the motor stays at neutral.
+        print("Switch on the ESC and check neutral. Adjust steering first.")
+        calibrate(pi, STEERING_PIN, STEERING_CENTER)
+
+        # 3. Adjust the motor only when requested.
+        if input("Type yes to adjust the motor, or press Enter to skip: ") == "yes":
+            calibrate(pi, MOTOR_PIN, MOTOR_NEUTRAL)
+        input("Switch off the ESC, then press Enter to finish.")
+    finally:
+        # Set frequency to zero to stop both outputs before disconnecting.
+        pi.hardware_PWM(MOTOR_PIN, 0, 0)
+        pi.hardware_PWM(STEERING_PIN, 0, 0)
+        pi.stop()

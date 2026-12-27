@@ -1,56 +1,55 @@
-# PWM simple output test
-#
 # Copyright (c) 2023 MODECO
-# Released under the MIT license.
-# see https://opensource.org/licenses/MIT
-
-import RPi.GPIO as GPIO
+# Released under the MIT license. See https://opensource.org/licenses/MIT
 import time
+import RPi.GPIO as GPIO
 
-print("start PWM initialization...")
-GPIO.setmode(GPIO.BCM)
+# BCM GPIO numbers: GPIO 12 drives the ESC signal, GPIO 13 the steering servo.
+MOTOR_PIN = 12
+STEERING_PIN = 13
+HZ = 70  # Send 70 pulses per second on each pin.
+MOTOR_NEUTRAL = 10.58  # duty cycle in percent
+STEERING_CENTER = 9.65
 
-gppin_acc = 12
-gppin_str = 13
 
-# Initialize GPIO for PWM
-GPIO.setup(gppin_str, GPIO.OUT)
-servo_str = GPIO.PWM(gppin_str, 60)
-servo_str.start(0)
+def main():
+    input("Raise the wheels and switch off the ESC. Press Enter to start.")
+    # Use GPIO numbers and configure both pins to send signals.
+    GPIO.setmode(GPIO.BCM)
+    GPIO.setup([MOTOR_PIN, STEERING_PIN], GPIO.OUT)
 
-GPIO.setup(gppin_acc, GPIO.OUT)
-servo_acc = GPIO.PWM(gppin_acc, 60)
-servo_acc.start(0)
+    # Create one software PWM channel per pin. Pulses begin at start().
+    motor = GPIO.PWM(MOTOR_PIN, HZ)
+    steering = GPIO.PWM(STEERING_PIN, HZ)
 
-# Prepare neutral position, min&max
-# Neutral position would be 9-11% in duty ratio for Tamiya Finespec RC Servo
-scale = 0.02319  # Tune here to get range to min/max
-neutral = 0.08695  # Tune here to set neutral position  
-str_n = neutral
-str_m = neutral - scale 
-str_M = neutral + scale 
+    try:
+        # 1. Start with the motor stopped and steering centered.
+        # RPi.GPIO takes duty cycle directly in percent, from 0 to 100.
+        motor.start(MOTOR_NEUTRAL)
+        steering.start(STEERING_CENTER)
+        input("Switch on the ESC. If the wheels are still, press Enter to steer.")
 
-acc_n = neutral
-acc_m = neutral - scale 
-acc_M = neutral + scale 
+        # 2. Turn briefly, then center the wheels.
+        print("--- Test Steering ---", flush=True)
+        steering.ChangeDutyCycle(STEERING_CENTER + 0.50)
+        time.sleep(2)
+        steering.ChangeDutyCycle(STEERING_CENTER)
 
-servo_str.ChangeDutyCycle( str_n + 0.0*scale)
-servo_acc.ChangeDutyCycle( acc_n + 0.0*scale)
+        # 3. Only try the motor when requested.
+        if input("Type yes to try the motor, or press Enter to skip: ") == "yes":
+            print("--- Test Motor ---", flush=True)
+            motor.ChangeDutyCycle(MOTOR_NEUTRAL - 0.30)
+            time.sleep(1)
+            motor.ChangeDutyCycle(MOTOR_NEUTRAL)
 
-print("start control loop")
+        input("Switch off the ESC, then press Enter to finish.")
+    finally:
+        # Stop both PWM channels and release the GPIO pins.
+        motor.stop()
+        steering.stop()
+        # rpi-lgpio calls stop() again when each PWM object is released.
+        del motor, steering
+        GPIO.cleanup()
 
-for i in range(10):
-    print("Loop#", i)
-    servo_acc.ChangeDutyCycle( acc_n + 0.0*scale)
-    servo_str.ChangeDutyCycle( str_n - 0.0*scale)
-    time.sleep(1)
 
-print("to end...")
-servo_str.ChangeDutyCycle( str_n + 0.0*scale)
-
-time.sleep(5)
-servo_str.stop()
-servo_acc.stop()
-
-GPIO.cleanup()
-print("finish.")
+if __name__ == "__main__":
+    main()
