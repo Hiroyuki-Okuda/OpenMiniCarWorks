@@ -16,7 +16,7 @@ python scripts/device_test/rccar_tests/test_PWM/RPiGPIO/PWMTest.py
 python scripts/device_test/rccar_tests/test_PWM/RPiGPIO/key_calib.py
 ```
 
-[手動操作](../README_ja.md#5-手動操作)を行う場合は `python3-evdev` をインストールし、入力機器を Raspberry Pi に接続して以下のどちらかを実行します。
+[手動操作](../README_ja.md#5-手動操作)を行う場合は、`sudo apt install python3-evdev` で `python3-evdev` をインストールし、入力機器を Raspberry Pi に接続して以下のどちらかを実行します。
 
 ```sh
 python scripts/device_test/rccar_tests/test_PWM/teleoperation/keyboard_teleop.py --backend RPiGPIO

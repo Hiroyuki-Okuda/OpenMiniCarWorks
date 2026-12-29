@@ -16,7 +16,7 @@ python scripts/device_test/rccar_tests/test_PWM/RPiGPIO/PWMTest.py
 python scripts/device_test/rccar_tests/test_PWM/RPiGPIO/key_calib.py
 ```
 
-For [teleoperation](../README.md#5-teleoperation), install `python3-evdev`,
+For [teleoperation](../README.md#5-teleoperation), install `python3-evdev` using `sudo apt install python3-evdev`,
 connect the input device to the Pi and choose one command:
 
 ```sh
