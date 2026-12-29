@@ -86,16 +86,10 @@ sudo usermod -aG dialout $USER
 
 Python の `rplidar` ライブラリを使って LiDAR を制御できます。API と使用例については、[RPLidar Python GitHub リポジトリ](https://github.com/Roboticia/RPLidar/tree/master)を参照してください。主な関数は [RPLidar の基本関数](lidar_functions_ja.md)でも紹介しています。
 
-ライブラリがインストールされていない場合は、Python 環境にインストールします。
+pip によるシステム全体へのインストールが制限されているバージョンの Raspberry Pi OS では、apt でインストールしたパッケージを利用できる仮想環境を使用してください。
 
 ```bash
-pip install rplidar-roboticia
-```
-
-システム全体への pip インストールが制限されている Raspberry Pi OS では、代わりに仮想環境を使用します。
-
-```bash
-python -m venv venv
+python -m venv --system-site-packages venv
 source venv/bin/activate
 pip install rplidar-roboticia
 ```
@@ -147,9 +141,18 @@ def polar_to_cartesian(angle, distance):
 
 [RPLidar の `animate.py` サンプル](https://github.com/Roboticia/RPLidar/blob/master/examples/animate.py)は、LiDAR の測定値をリアルタイムの極座標プロットに表示します。近くの物体を検出できているかを目視で確認できます。
 
-このテストはデスクトップ環境で実行してください。描画に必要なライブラリが未インストールの場合は、`pip install matplotlib numpy` でインストールします。
+`animate.py` には Matplotlib、NumPy、GUI バックエンドが必要です。Raspberry Pi で以下を実行します。
 
 ```bash
+sudo apt install python3-matplotlib python3-tk python3-numpy
+```
+
+SSH で接続する場合は、先に[付録の手順で X11 転送を設定](#付録-ssh-での-x11-転送)してください。
+
+Raspberry Pi のデスクトップまたは SSH セッションで、リポジトリのルートから実行します。
+
+```bash
+source venv/bin/activate
 python scripts/device_test/rccar_tests/test_lidar/animate.py
 ```
 
@@ -166,3 +169,21 @@ python scripts/device_test/rccar_tests/test_lidar/test_obstacle_detection.py
 ```
 
 **注:** LiDAR の最小検出距離は 100 mm のため、それより近い物体は検出できません。
+
+## 付録: SSH での X11 転送
+
+手元の PC で X サーバーを起動し、Raspberry Pi の SSH サーバーで X11 転送が許可されていることを確認します。PC から `-Y` で信頼済み X11 転送を有効にして接続します。接続先のアプリが手元の画面にアクセスできるため、信頼できる Raspberry Pi にのみ使用してください。
+
+```bash
+ssh -Y <user>@<ip-address>
+```
+
+または、PC の `~/.ssh/config` に以下を追加し、`ssh rasppi` で接続します。
+
+```sshconfig
+Host rasppi
+    HostName <ip-address>
+    User <user>
+    ForwardX11 yes
+    ForwardX11Trusted yes
+```

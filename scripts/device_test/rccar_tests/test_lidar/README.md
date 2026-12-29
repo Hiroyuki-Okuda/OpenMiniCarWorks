@@ -87,16 +87,10 @@ sudo usermod -aG dialout $USER
 ## 4. Python API Test
 The LiDAR can be controlled using the Python `rplidar` library. See the [RPLiDAR Python GitHub Repository](https://github.com/Roboticia/RPLidar/tree/master) for the API and examples.
 
-If the library is not installed, install it in your Python environment:
+On Raspberry Pi OS versions that restrict system-wide pip installations, use a virtual environment with the access to apt packages instead.
 
 ```bash
-pip install rplidar-roboticia
-```
-
-On Raspberry Pi OS versions that restrict system-wide pip installations, use a virtual environment instead.
-
-```bash
-python -m venv venv
+python -m venv --system-site-packages venv
 source venv/bin/activate
 pip install rplidar-roboticia
 ```
@@ -148,9 +142,18 @@ def polar_to_cartesian(angle, distance):
 
 The [RPLiDAR `animate.py` example](https://github.com/Roboticia/RPLidar/blob/master/examples/animate.py) shows how to visualize LiDAR measurements in a live polar plot. It can be used to manually check whether the LiDAR detects nearby objects.
 
-Run this test in a graphical desktop session. If needed, install the plotting dependencies with `pip install matplotlib numpy`.
+Run this test in a graphical desktop session. If needed, install `matplotlib` and `numpy` with:
 
 ```bash
+sudo apt install python3-matplotlib python3-tk python3-numpy
+```
+
+If you’re connecting over SSH, [set up X11 forwarding](#appendix-x11-forwarding-over-ssh) first.
+
+On the Pi desktop or in the SSH session, run from the repository root:
+
+```bash
+source venv/bin/activate
 python scripts/device_test/rccar_tests/test_lidar/animate.py
 ```
 
@@ -167,3 +170,21 @@ python scripts/device_test/rccar_tests/test_lidar/test_obstacle_detection.py
 ```
 
 **Note:** The LiDAR has a minimum detection range of 100 mm, so it cannot detect objects closer than 100 mm.
+
+## Appendix: X11 Forwarding over SSH
+
+Start an X server on your computer and ensure the Pi's SSH server allows X11 forwarding. Connect from your computer using `-Y` for trusted X11 forwarding. Use this only with a Pi you trust, since remote applications can access your local display.
+
+```bash
+ssh -Y <user>@<ip-address>
+```
+
+Alternatively, add this to `~/.ssh/config` on your computer and connect with `ssh rasppi`:
+
+```sshconfig
+Host rasppi
+    HostName <ip-address>
+    User <user>
+    ForwardX11 yes
+    ForwardX11Trusted yes
+```
