@@ -11,7 +11,7 @@ Raspberry Pi 4 では **pigpio を推奨**します。ハードウェア PWM は
 
 | ライブラリ | パルスの生成方法 | CPU 負荷が高いときのジッター | 起動方法 |
 | --- | --- | --- | --- |
-| [pigpio（推奨）](pigpio/README_ja.md) | ハードウェア PWM | 小さい | 先に `sudo pigpiod` を実行 |
+| [pigpio（推奨）](pigpio/README_ja.md) | ハードウェア PWM | 小さい | 先に `pigpiod` を起動（Trixie の 32 ビット版は apt、64 ビット版はソースからビルド） |
 | [RPi.GPIO](RPiGPIO/README_ja.md) | ソフトウェア PWM | 大きくなることがある | スクリプトを直接実行 |
 
 どちらのライブラリも Raspberry Pi 5 には対応していません。

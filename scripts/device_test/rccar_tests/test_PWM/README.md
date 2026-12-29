@@ -15,7 +15,7 @@ steady when the CPU is busy. Small changes in timing are called *jitter*.
 
 | Method | Pulse generation | Jitter under CPU load | Setup |
 | --- | --- | --- | --- |
-| [pigpio (recommended)](pigpio/README.md) | Hardware PWM | Low | Run `sudo pigpiod` first |
+| [pigpio (recommended)](pigpio/README.md) | Hardware PWM | Low | Start `pigpiod` first (Trixie: apt on 32-bit, source build on 64-bit) |
 | [RPi.GPIO](RPiGPIO/README.md) | Software PWM | Can be high | Run the script directly |
 
 Neither library supports Raspberry Pi 5.
