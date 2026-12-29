@@ -16,7 +16,7 @@ def main():
     # Connect to pigpiod, the service that controls the Pi's GPIO pins.
     pi = pigpio.pi()
     if not pi.connected:
-        raise SystemExit("Start pigpio with: sudo systemctl start pigpiod")
+        raise SystemExit("Run sudo systemctl start pigpiod (source build: sudo pigpiod -l)")
 
     # hardware_PWM uses millionths of a cycle: 1% = 10,000.
     # To get percent: raw duty cycle * 100 / 1,000,000.

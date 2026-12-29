@@ -3,21 +3,52 @@
 English | [日本語](README_ja.md)
 
 [Check the wiring](../README.md#1-prepare-the-car), raise the wheels and leave
-the ESC off. Run these commands from the **project root** (`OpenMiniCarWorks/`):
+the ESC off. On Raspberry Pi OS Trixie, run `dpkg --print-architecture` to choose the installation method.
+
+## 32-bit OS (`armhf`)
 
 ```sh
 sudo apt install pigpio python3-pigpio
 sudo systemctl start pigpiod
 ```
 
-Run one script at a time:
+## 64-bit OS (`arm64`)
+
+The `pigpio` daemon package is unavailable via apt on this image. Install the Python client and build the daemon from source. Run these commands from your home directory, outside the project:
+
+```sh
+# prepare tools
+sudo apt update
+sudo apt install -y git build-essential python3-pigpio python3-setuptools
+
+# clone pigpio and build it
+git clone https://github.com/joan2937/pigpio.git
+cd pigpio
+make -j4
+sudo make install
+sudo ldconfig
+```
+
+Start the daemon with local connections only and check that it is running. Repeat after reboot:
+
+```sh
+sudo pigpiod -l
+pgrep -a pigpiod
+# Example: 1234 pigpiod -l
+```
+
+To stop the manually started daemon **after switching off the ESC and exiting all PWM scripts**, run `sudo pkill -x pigpiod`.
+
+## Run the tests
+
+From the **project root** (`OpenMiniCarWorks/`), run one script at a time:
 
 ```sh
 python scripts/device_test/rccar_tests/test_PWM/pigpio/PWMTest.py
 python scripts/device_test/rccar_tests/test_PWM/pigpio/key_calib.py
 ```
 
-For [teleoperation](../README.md#5-teleoperation), install `python3-evdev`,
+For [teleoperation](../README.md#5-teleoperation), install `python3-evdev` using `sudo apt install python3-evdev`,
 connect the input device to the Pi and choose one command:
 
 ```sh
