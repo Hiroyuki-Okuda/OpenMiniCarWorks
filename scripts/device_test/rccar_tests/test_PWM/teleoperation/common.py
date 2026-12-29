@@ -11,12 +11,20 @@ from evdev import InputDevice, list_devices
 MOTOR_STEP = -0.40
 
 
-def find_device(name, matches):
-    for path in list_devices():
-        device = InputDevice(path)
+def find_device(name, matches, selected=None):
+    paths = list_devices() if selected is None else [selected]
+    for path in paths:
+        try:
+            device = InputDevice(path)
+        except OSError as error:
+            if selected is not None:
+                raise SystemExit(f"Cannot open {path}: {error}") from error
+            continue
         if matches(device.capabilities(absinfo=False)):
             return device
         device.close()
+    if selected is not None:
+        raise SystemExit(f"{selected} does not support the required {name} controls.")
     raise SystemExit(f"No readable {name} found. Check /dev/input permissions.")
 
 
@@ -70,13 +78,21 @@ def jog(screen, device, read_controls, title, help_lines, pwm, write):
 def run(name, matches, read_controls, help_lines):
     parser = argparse.ArgumentParser(description=f"RC Car {name} Teleoperation")
     parser.add_argument("--backend", choices=["pigpio", "RPiGPIO"], default="pigpio")
-    driver = parser.parse_args().backend
+    parser.add_argument(
+        "--device",
+        type=str,
+        default=None,
+        help="Input device path, e.g. /dev/input/event7",
+    )
+
+    args = parser.parse_args()
+    driver = args.backend
 
     # Load the selected driver's calibrated settings without running its demo.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / driver))
     import PWMTest as pwm
 
-    device = find_device(name, matches)
+    device = find_device(name, matches, args.device)
     title = f"RC Car {name} Teleoperation | {driver} | {pwm.HZ} Hz"
     print(f"{name}: {device.name} ({device.path})")
     input("Raise wheels, release controls and switch off the ESC. Press Enter to start.")
@@ -84,7 +100,7 @@ def run(name, matches, read_controls, help_lines):
         import pigpio
         pi = pigpio.pi()
         if not pi.connected:
-            raise SystemExit("Start pigpio with: sudo systemctl start pigpiod")
+            raise SystemExit("Run sudo systemctl start pigpiod (source build: sudo pigpiod -l)")
 
         def write(speed, angle):
             # hardware_PWM uses millionths of a cycle: 1% = 10,000.

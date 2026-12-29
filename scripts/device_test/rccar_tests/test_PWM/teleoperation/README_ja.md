@@ -26,6 +26,14 @@ python scripts/device_test/rccar_tests/test_PWM/teleoperation/joy_teleop.py
 
 既定は [pigpio](../pigpio/README_ja.md) です。[RPi.GPIO](../RPiGPIO/README_ja.md) を使う場合は、コマンドの末尾に `--backend RPiGPIO` を追加します。
 
+どちらのスクリプトも、既定では最初に見つかった対応機器を使います。キーボードを指定する場合は、Raspberry Pi で `python -m evdev.evtest` を実行し、機器のパスを確認して `Ctrl+C` で終了します。以下の `event7` を実際の機器に合わせて変更してください。
+
+```sh
+python scripts/device_test/rccar_tests/test_PWM/teleoperation/keyboard_teleop.py --device /dev/input/event7
+```
+
+PWM 出力を開始する前に、表示された機器名とパスを確認してください。指定した機器が使用できない場合や必要な操作に対応していない場合は、別の機器に切り替えずに終了します。
+
 1. すべてのキーとスティックから手を離し、Enter キーで PWM 出力を開始します。
 2. **Ready** と表示され、両方のバーが中央にあることを確認します。ESC の電源を入れて起動完了を待ちます。
 3. タイヤを浮かせたまま、前進・後退と左右の動作を確認します。

@@ -27,6 +27,14 @@ python scripts/device_test/rccar_tests/test_PWM/teleoperation/joy_teleop.py
 The default is [pigpio](../pigpio/README.md). For [RPi.GPIO](../RPiGPIO/README.md),
 append `--backend RPiGPIO` to either command.
 
+Both scripts select the first compatible input device by default. To choose a specific keyboard, run `python -m evdev.evtest` on the Pi, note its event path and exit with `Ctrl+C`. Replace `event7` below with your device:
+
+```sh
+python scripts/device_test/rccar_tests/test_PWM/teleoperation/keyboard_teleop.py --device /dev/input/event7
+```
+
+Check the printed device name and path before starting PWM. If the selected device is unavailable or incompatible, the script exits without trying another device.
+
 1. Release all controls and press Enter to start PWM.
 2. Wait for **Ready** and centered bars, then switch on the ESC and let it arm.
 3. Check the directions with the wheels raised.

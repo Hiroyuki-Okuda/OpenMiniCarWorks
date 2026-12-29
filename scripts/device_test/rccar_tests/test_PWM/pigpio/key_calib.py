@@ -33,7 +33,7 @@ if __name__ == "__main__":
     # Connect to the pigpiod service before sending any signals.
     pi = pigpio.pi()
     if not pi.connected:
-        raise SystemExit("Start pigpio with: sudo systemctl start pigpiod")
+        raise SystemExit("Run sudo systemctl start pigpiod (source build: sudo pigpiod -l)")
     try:
         # 1. Start both outputs at neutral. hardware_PWM uses 10,000 units per 1%.
         # Percent = raw duty cycle * 100 / 1,000,000. Multiply percent by 10,000 to reverse it.

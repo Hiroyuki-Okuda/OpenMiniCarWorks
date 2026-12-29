@@ -15,7 +15,7 @@ steady when the CPU is busy. Small changes in timing are called *jitter*.
 
 | Method | Pulse generation | Jitter under CPU load | Setup |
 | --- | --- | --- | --- |
-| [pigpio (recommended)](pigpio/README.md) | Hardware PWM | Low | Run `sudo pigpiod` first |
+| [pigpio (recommended)](pigpio/README.md) | Hardware PWM | Low | Start `pigpiod` first (Trixie: apt on 32-bit, source build on 64-bit) |
 | [RPi.GPIO](RPiGPIO/README.md) | Software PWM | Can be high | Run the script directly |
 
 Neither library supports Raspberry Pi 5.
@@ -169,6 +169,7 @@ python scripts/device_test/rccar_tests/test_PWM/RPiGPIO/key_calib.py
 1. Connect a keyboard or PlayStation controller **directly to the Pi**. SSH cannot report key releases.
 2. Install the input library once: `sudo apt install python3-evdev`.
 3. Run one command below. For RPi.GPIO, append `--backend RPiGPIO`. The default is pigpio.
+   To select a specific input device, append `--device /dev/input/event7` using the event path shown by `python -m evdev.evtest`.
 
    ```sh
    python scripts/device_test/rccar_tests/test_PWM/teleoperation/keyboard_teleop.py
