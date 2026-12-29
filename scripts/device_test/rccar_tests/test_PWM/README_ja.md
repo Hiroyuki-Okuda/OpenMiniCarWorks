@@ -149,6 +149,7 @@ python scripts/device_test/rccar_tests/test_PWM/RPiGPIO/key_calib.py
 1. キーボードまたは PlayStation コントローラーを **Raspberry Pi に直接**接続します。SSH 端末ではキーを離したことを検出できません。
 2. `sudo apt install python3-evdev` で入力用ライブラリをインストールします（初回のみ）。
 3. 以下のどちらかを実行します。既定は pigpio です。RPi.GPIO を使う場合は末尾に `--backend RPiGPIO` を追加します。
+   入力機器を指定する場合は、`python -m evdev.evtest` でパスを確認し、末尾に `--device /dev/input/event7` のように追加します。
 
    ```sh
    python scripts/device_test/rccar_tests/test_PWM/teleoperation/keyboard_teleop.py
