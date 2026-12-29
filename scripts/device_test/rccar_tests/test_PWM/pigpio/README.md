@@ -14,9 +14,20 @@ sudo systemctl start pigpiod
 
 ## 64-bit OS (`arm64`)
 
-The `pigpio` daemon package is unavailable via apt on this image. Install the Python client and build the daemon from source. Run these commands from your home directory, outside the project:
+First, try starting the daemon with local connections only. Repeat these two commands after each reboot:
 
 ```sh
+sudo pigpiod -l
+pgrep -a pigpiod
+# Example: 1234 pigpiod -l
+```
+
+If `pgrep` shows `pigpiod -l`, skip to [Run the tests](#run-the-tests).
+
+If `sudo` reports `pigpiod: command not found`, install the Python client and build the daemon from source. The daemon package is unavailable via apt on this image. Run the following from your home directory, outside the project:
+
+```sh
+cd ~
 # prepare tools
 sudo apt update
 sudo apt install -y git build-essential python3-pigpio python3-setuptools
@@ -29,12 +40,11 @@ sudo make install
 sudo ldconfig
 ```
 
-Start the daemon with local connections only and check that it is running. Repeat after reboot:
+After installation, start the daemon and verify that it is running:
 
 ```sh
 sudo pigpiod -l
 pgrep -a pigpiod
-# Example: 1234 pigpiod -l
 ```
 
 To stop the manually started daemon **after switching off the ESC and exiting all PWM scripts**, run `sudo pkill -x pigpiod`.

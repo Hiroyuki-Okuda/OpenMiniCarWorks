@@ -14,9 +14,20 @@ sudo systemctl start pigpiod
 
 ## 64 ビット版 OS（`arm64`）
 
-この環境では apt で `pigpio` デーモンをインストールできません。Python クライアントをインストールし、デーモンをソースからビルドします。プロジェクトの外にあるホームディレクトリで以下を実行してください。
+まず、ローカル接続のみを許可してデーモンを起動してみます。再起動後も以下の 2 つのコマンドを実行してください。
 
 ```sh
+sudo pigpiod -l
+pgrep -a pigpiod
+# 出力例: 1234 pigpiod -l
+```
+
+`pgrep` の出力に `pigpiod -l` が表示されたら、[テストの実行](#テストの実行)に進んでください。
+
+`sudo` で `pigpiod` が見つからない場合（`command not found`）は、Python クライアントをインストールし、デーモンをソースからビルドします。この環境では apt でデーモンをインストールできないため、プロジェクトの外にあるホームディレクトリで以下を実行してください。
+
+```sh
+cd ~
 # 必要なツールを準備
 sudo apt update
 sudo apt install -y git build-essential python3-pigpio python3-setuptools
@@ -29,12 +40,11 @@ sudo make install
 sudo ldconfig
 ```
 
-ローカル接続のみを許可してデーモンを起動し、動作を確認します。再起動後も以下を実行してください。
+インストール後、デーモンを起動し、動作を確認します。
 
 ```sh
 sudo pigpiod -l
 pgrep -a pigpiod
-# 出力例: 1234 pigpiod -l
 ```
 
 手動で起動したデーモンを停止するには、**ESC の電源を切り、すべての PWM スクリプトを終了してから** `sudo pkill -x pigpiod` を実行します。
