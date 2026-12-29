@@ -146,9 +146,21 @@ sudo apt update
 sudo apt install python3-picamera2
 ```
 
+5.2 節の OpenCV プレビューで使用する `cv2` が未インストールの場合は、次のコマンドでインストールしてください。
+
+```bash
+sudo apt install python3-opencv
+```
+
 詳細については、[Picamera2 Official Manual (PDF)](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) を参照してください。このセクションでは、一般的な Picamera2 API の使用例を簡単に紹介します。
 
 ### 5.1. `camera_test.py` — 基本的なカメラテスト
+
+Raspberry Pi のデスクトップで実行します。5 秒間のプレビュー後、現在のディレクトリに `test.jpg` を保存します。
+
+```bash
+python scripts/device_test/rccar_tests/test_camera/camera_test.py
+```
 
 Picamera2 の初期化、カメラプレビューの設定、および画像のキャプチャ方法を説明します。
 
@@ -159,6 +171,12 @@ Picamera2 の初期化、カメラプレビューの設定、および画像の�
 
 ### 5.2. `camera_test_picamCV.py` — Picamera2 + **OpenCV**
 
+Raspberry Pi のデスクトップで実行します。Camera ウィンドウで `Esc` を押すと終了します。
+
+```bash
+python scripts/device_test/rccar_tests/test_camera/camera_test_picamCV.py
+```
+
 Picamera2 を使用してカメラフレームを取得し、**OpenCV** で表示する方法を説明します。
 
 - Picamera2 を初期化して設定します。
@@ -167,6 +185,12 @@ Picamera2 を使用してカメラフレームを取得し、**OpenCV** で表�
 - **OpenCV** による後続の画像処理に利用できる画像フレームを取得します。
 
 ### 5.3. `camera_test_video.py` — 動画録画
+
+現在のディレクトリに `output.h264` を保存します。同名のファイルは上書きされます。`Ctrl+C` で録画を停止します。
+
+```bash
+python scripts/device_test/rccar_tests/test_camera/camera_test_video.py
+```
 
 Picamera2 を使用して動画を録画する方法を説明します。
 

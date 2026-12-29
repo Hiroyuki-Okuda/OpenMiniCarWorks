@@ -119,10 +119,22 @@ But if it is missing due to minimal installation, you can install it manually:
 sudo apt update
 sudo apt install python3-picamera2
 ```
+For the OpenCV preview (5.2), if needed, install the package that provides `cv2`:
+
+```bash
+sudo apt install python3-opencv
+```
+
 You can check the detailed documentation on the [Picamera2 Official Manual (PDF)](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf). This section provides brief examples of ordinary Picamera2 API usage.
 This section provides brief examples of ordinary Picamera2 API usage.
 
-5.1. `camera_test.py` — Basic Camera Test
+### 5.1. `camera_test.py` — Basic Camera Test
+
+Run on the Pi desktop. After a five-second preview, the script saves `test.jpg` in the current directory.
+
+```bash
+python scripts/device_test/rccar_tests/test_camera/camera_test.py
+```
 
 Demonstrates how to initialize Picamera2, configure the camera preview, and capture an image.
 - Initialize the Picamera2 instance.
@@ -130,7 +142,13 @@ Demonstrates how to initialize Picamera2, configure the camera preview, and capt
 - Start the camera.
 - Capture and save an image using `switch_mode_and_capture_file()` (other functions can be used, refer to [picamera_functions.md](picamera_functions.md) ***Section 1**: Image Capture*).
 
-5.2. `camera_test_picamCV.py` — Picamera2 + **OpenCV**
+### 5.2. `camera_test_picamCV.py` — Picamera2 + **OpenCV**
+
+Run on the Pi desktop. Press `Esc` in the Camera window to quit.
+
+```bash
+python scripts/device_test/rccar_tests/test_camera/camera_test_picamCV.py
+```
 
 Demonstrates how to retrieve camera frames using Picamera2 and display them using **OpenCV**.
 - Initialize and configure Picamera2.
@@ -138,7 +156,13 @@ Demonstrates how to retrieve camera frames using Picamera2 and display them usin
 - Display the captured frames using `cv2.imshow()`.
 - Provide image frames ready for further image processing using **OpenCV**.
 
-5.3. `camera_test_video.py` — Video Recording
+### 5.3. `camera_test_video.py` — Video Recording
+
+This writes `output.h264` in the current directory, replacing any existing file. Press `Ctrl+C` to stop.
+
+```bash
+python scripts/device_test/rccar_tests/test_camera/camera_test_video.py
+```
 
 Demonstrates how to record video using Picamera2.
 - Initialize and configure the camera for video recording.
